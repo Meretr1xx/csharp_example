@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Project_tracker.Data;
 using Project_tracker.Models;
 using Microsoft.AspNetCore.Authorization;
+using Project_tracker.BusinessLogic.Project;
 
 namespace Project_tracker.Controllers
 {
@@ -11,35 +12,35 @@ namespace Project_tracker.Controllers
     public class ProjectsController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly ProjectService _projectService;
 
-        public ProjectsController(AppDbContext context)
+        public ProjectsController(
+            AppDbContext context,
+            ProjectService projectService)
         {
             _context = context;
+            _projectService = projectService;
         }
 
         // GET: /Projects
         // Получаем список всех проектов
+        // GET: /Projects
         public async Task<IActionResult> Index()
         {
-            var projects = await _context.Projects
-                .Include(p => p.Owner)
-                .OrderByDescending(p => p.StartDate)
-                .ToListAsync();
+            var projects = await _projectService.GetAllAsync();
 
             return View(projects);
         }
 
         // GET: /Projects/Details/1
         // Получаем один проект вместе с его задачами
+        // GET: /Projects/Details/1
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
                 return NotFound();
 
-            var project = await _context.Projects
-                .Include(p => p.Owner)
-                .Include(p => p.Tasks)
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var project = await _projectService.GetByIdAsync(id.Value);
 
             if (project == null)
                 return NotFound();
@@ -62,28 +63,20 @@ namespace Project_tracker.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(Project project)
         {
-            if (!await _context.Users.AnyAsync(u => u.Id == project.OwnerId))
-            {
-                ModelState.AddModelError(
-                    nameof(project.OwnerId),
-                    "Выберите существующего владельца проекта.");
-            }
-
             if (ModelState.IsValid)
             {
-                project.StartDate = DateTime.SpecifyKind(project.StartDate, DateTimeKind.Utc);
-                if (project.EndDate.HasValue)
-                    project.EndDate = DateTime.SpecifyKind(project.EndDate.Value, DateTimeKind.Utc);
+                var error = await _projectService.CreateAsync(project);
 
-                _context.Projects.Add(project);
-                await _context.SaveChangesAsync();
+                if (error == null)
+                    return RedirectToAction(nameof(Index));
 
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(string.Empty, error);
             }
 
             await LoadOwners(project.OwnerId);
             return View(project);
         }
+
 
         // GET: /Projects/Edit/1
         [Authorize(Roles = "Admin")]
@@ -92,7 +85,7 @@ namespace Project_tracker.Controllers
             if (id == null)
                 return NotFound();
 
-            var project = await _context.Projects.FindAsync(id);
+            var project = await _projectService.GetByIdAsync(id.Value);
 
             if (project == null)
                 return NotFound();
@@ -100,6 +93,7 @@ namespace Project_tracker.Controllers
             await LoadOwners(project.OwnerId);
             return View(project);
         }
+
 
         // POST: /Projects/Edit/1
         [HttpPost]
@@ -110,28 +104,20 @@ namespace Project_tracker.Controllers
             if (id != project.Id)
                 return NotFound();
 
-            if (!await _context.Users.AnyAsync(u => u.Id == project.OwnerId))
-            {
-                ModelState.AddModelError(
-                    nameof(project.OwnerId),
-                    "Выберите существующего владельца проекта.");
-            }
-
             if (ModelState.IsValid)
             {
-                project.StartDate = DateTime.SpecifyKind(project.StartDate, DateTimeKind.Utc);
-                if (project.EndDate.HasValue)
-                    project.EndDate = DateTime.SpecifyKind(project.EndDate.Value, DateTimeKind.Utc);
+                var error = await _projectService.UpdateAsync(id, project);
 
-                _context.Update(project);
-                await _context.SaveChangesAsync();
+                if (error == null)
+                    return RedirectToAction(nameof(Index));
 
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(string.Empty, error);
             }
 
             await LoadOwners(project.OwnerId);
             return View(project);
         }
+
 
         // GET: /Projects/Delete/1
         [Authorize(Roles = "Admin")]
@@ -140,9 +126,7 @@ namespace Project_tracker.Controllers
             if (id == null)
                 return NotFound();
 
-            var project = await _context.Projects
-                .Include(p => p.Owner)
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var project = await _projectService.GetByIdAsync(id.Value);
 
             if (project == null)
                 return NotFound();
@@ -150,19 +134,19 @@ namespace Project_tracker.Controllers
             return View(project);
         }
 
+
+        // POST: /Projects/Delete/1
+
         // POST: /Projects/Delete/1
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var project = await _context.Projects.FindAsync(id);
+            var deleted = await _projectService.DeleteAsync(id);
 
-            if (project != null)
-            {
-                _context.Projects.Remove(project);
-                await _context.SaveChangesAsync();
-            }
+            if (!deleted)
+                return NotFound();
 
             return RedirectToAction(nameof(Index));
         }

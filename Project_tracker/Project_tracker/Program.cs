@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Project_tracker.Data;
 using Project_tracker.Models;
+using Project_tracker.BusinessLogic.Project;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
+// Регистрация сервисов
+builder.Services.AddScoped<ProjectService>();
 
 // 3. Хеширование паролей
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

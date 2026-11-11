@@ -1,0 +1,61 @@
+﻿
+@model Project_tracker.Models.Project
+
+@{
+    ViewData["Title"] = "Удаление проекта";
+}
+
+<div class="container mt-4">
+
+    <h2>Удаление проекта</h2>
+
+    <div class="alert alert-warning mt-3">
+        Вы действительно хотите удалить этот проект?
+        Это действие нельзя отменить.
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+
+            <h5 class="card-title">@Model.Name</h5>
+
+            <p>
+                <strong>Описание:</strong>
+                @Model.Description
+            </p>
+
+            <p>
+                <strong>Дата начала:</strong>
+                @Model.StartDate.ToShortDateString()
+            </p>
+
+            <p>
+                <strong>Дата окончания:</strong>
+                @(Model.EndDate?.ToShortDateString() ?? "Не указана")
+            </p>
+
+            <p>
+                <strong>Владелец:</strong>
+                @(Model.Owner?.Username ?? "Не указан")
+            </p>
+
+            <hr />
+
+            <form asp-action="Delete" method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    Да, удалить
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Отмена
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
