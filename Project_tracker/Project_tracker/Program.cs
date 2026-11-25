@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Project_tracker.Data;
 using Project_tracker.Models;
 using Project_tracker.BusinessLogic.Project;
+using Project_tracker.BusinessLogic.Tasks;
+using Project_tracker.Repositories;
+using Project_tracker.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,8 +20,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
-// Регистрация сервисов
+
+// Регистрация сервисов и репозиториев
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+
 builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<TaskService>();
 
 // 3. Хеширование паролей
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

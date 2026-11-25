@@ -1,0 +1,111 @@
+﻿@model Project_tracker.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Создание задачи";
+}
+
+<h2>Создание задачи</h2>
+
+<h5>Проект: @ViewBag.ProjectName</h5>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <input type="hidden" asp-for="ProjectId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="form-label">
+                    Название задачи
+                </label>
+                <input asp-for="Title" class="form-control"
+                       placeholder="Например, Разработать главную страницу" />
+                <span asp-validation-for="Title"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label">
+                    Описание
+                </label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Опишите задачу..."></textarea>
+                <span asp-validation-for="Description"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Status" class="form-label">
+                    Статус
+                </label>
+                <select asp-for="Status" class="form-select">
+                    <option value="To Do">К выполнению</option>
+                    <option value="In Progress">В процессе</option>
+                    <option value="Done">Выполнено</option>
+                </select>
+                <span asp-validation-for="Status"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Priority" class="form-label">
+                    Приоритет
+                </label>
+                <select asp-for="Priority" class="form-select">
+                    <option value="Low">Низкий</option>
+                    <option value="Medium">Средний</option>
+                    <option value="High">Высокий</option>
+                </select>
+                <span asp-validation-for="Priority"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AssignedUserId" class="form-label">
+                    Исполнитель
+                </label>
+                <select asp-for="AssignedUserId"
+                        asp-items="ViewBag.AssignedUserId"
+                        class="form-select">
+                    <option value="">Не назначен</option>
+                </select>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DueDate" class="form-label">
+                    Срок выполнения
+                </label>
+                <input asp-for="DueDate"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="DueDate"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Создать задачу
+            </button>
+
+            <a asp-action="Index"
+               asp-route-projectId="@Model.ProjectId"
+               class="btn btn-secondary">
+                Отмена
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

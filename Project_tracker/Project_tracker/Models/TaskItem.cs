@@ -1,33 +1,40 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Xml.Linq;
+
 namespace Project_tracker.Models
 {
     public class TaskItem
     {
         public int Id { get; set; }
 
-        [Required, MaxLength(200)]
+        [Required(ErrorMessage = "Введите название задания")]
+        [StringLength(200, MinimumLength = 3,
+            ErrorMessage = "Название должно содержать от 3 до 200 символов")]
         public string Title { get; set; } = string.Empty;
 
+        [StringLength(2000,
+            ErrorMessage = "Описание не должно превышать 2000 символов")]
         public string? Description { get; set; }
 
-        public string Status { get; set; } = "To Do"; // To Do, In Progress, Done
-        public string Priority { get; set; } = "Medium"; // Low, Medium, High, Blocker
+        [Required]
+        public string Status { get; set; } = "To Do";
 
-        public DateTime CreatedAt
-        {
-            get; set; } = DateTime.UtcNow;
-    public DateTime? DueDate { get; set; }
+        [Required]
+        public string Priority { get; set; } = "Medium";
 
-        // Связь с проектом
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? DueDate { get; set; }
+
         public int ProjectId { get; set; }
+
         public Project Project { get; set; } = null!;
 
-        // Исполнитель (может быть не назначен)
         public int? AssignedUserId { get; set; }
+
         public User? AssignedUser { get; set; }
 
-        // Навигационные свойства
-        public ICollection<Comment> Comments { get; set; } = new List<Comment>();
+        public ICollection<Comment> Comments { get; set; }
+            = new List<Comment>();
     }
 }

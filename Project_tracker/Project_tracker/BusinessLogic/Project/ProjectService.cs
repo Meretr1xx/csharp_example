@@ -1,35 +1,28 @@
 ﻿
-using Microsoft.EntityFrameworkCore;
-using Project_tracker.Data;
 using Project_tracker.Models;
+using Project_tracker.Repositories.Interfaces;
 
 namespace Project_tracker.BusinessLogic.Project
 {
     public class ProjectService
     {
-        private readonly AppDbContext _context;
+        private readonly IProjectRepository _projectRepository;
 
-        public ProjectService(AppDbContext context)
+        public ProjectService(IProjectRepository projectRepository)
         {
-            _context = context;
+            _projectRepository = projectRepository;
         }
 
         // Получение всех проектов
         public async Task<List<Models.Project>> GetAllAsync()
         {
-            return await _context.Projects
-                .Include(p => p.Owner)
-                .OrderByDescending(p => p.StartDate)
-                .ToListAsync();
+            return await _projectRepository.GetAllAsync();
         }
 
         // Получение одного проекта
         public async Task<Models.Project?> GetByIdAsync(int id)
         {
-            return await _context.Projects
-                .Include(p => p.Owner)
-                .Include(p => p.Tasks)
-                .FirstOrDefaultAsync(p => p.Id == id);
+            return await _projectRepository.GetByIdAsync(id);
         }
 
         // Создание проекта
@@ -42,16 +35,17 @@ namespace Project_tracker.BusinessLogic.Project
 
             NormalizeDates(project);
 
-            _context.Projects.Add(project);
-            await _context.SaveChangesAsync();
+            _projectRepository.Add(project);
+            await _projectRepository.SaveChangesAsync();
 
             return null;
         }
 
         // Редактирование проекта
-        public async Task<string?> UpdateAsync(int id, Models.Project updatedProject)
+        public async Task<string?> UpdateAsync(
+            int id, Models.Project updatedProject)
         {
-            var project = await _context.Projects.FindAsync(id);
+            var project = await _projectRepository.GetForUpdateAsync(id);
 
             if (project == null)
                 return "Проект не найден.";
@@ -69,7 +63,7 @@ namespace Project_tracker.BusinessLogic.Project
             project.EndDate = updatedProject.EndDate;
             project.OwnerId = updatedProject.OwnerId;
 
-            await _context.SaveChangesAsync();
+            await _projectRepository.SaveChangesAsync();
 
             return null;
         }
@@ -77,22 +71,23 @@ namespace Project_tracker.BusinessLogic.Project
         // Удаление проекта
         public async Task<bool> DeleteAsync(int id)
         {
-            var project = await _context.Projects.FindAsync(id);
+            var project = await _projectRepository.GetForUpdateAsync(id);
 
             if (project == null)
                 return false;
 
-            _context.Projects.Remove(project);
-            await _context.SaveChangesAsync();
+            _projectRepository.Remove(project);
+            await _projectRepository.SaveChangesAsync();
 
             return true;
         }
 
         // Проверка данных проекта
-        private async Task<string?> ValidateProjectAsync(Models.Project project)
+        private async Task<string?> ValidateProjectAsync(
+            Models.Project project)
         {
-            var ownerExists = await _context.Users
-                .AnyAsync(u => u.Id == project.OwnerId);
+            var ownerExists = await _projectRepository
+                .OwnerExistsAsync(project.OwnerId);
 
             if (!ownerExists)
                 return "Выберите существующего владельца проекта.";

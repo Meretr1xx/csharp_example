@@ -1,0 +1,55 @@
+﻿@model Project_tracker.Models.TaskItem
+
+@{
+    ViewData["Title"] = "Удаление задачи";
+}
+
+<h2>Удаление задачи</h2>
+
+<h4 class="text-danger">
+    Вы действительно хотите удалить эту задачу?
+</h4>
+
+<hr />
+
+<div>
+    <dl class="row">
+
+        <dt class="col-sm-3">Название</dt>
+        <dd class="col-sm-9">@Model.Title</dd>
+
+        <dt class="col-sm-3">Описание</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+
+        <dt class="col-sm-3">Статус</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+
+        <dt class="col-sm-3">Приоритет</dt>
+        <dd class="col-sm-9">@Model.Priority</dd>
+
+        <dt class="col-sm-3">Исполнитель</dt>
+        <dd class="col-sm-9">
+            @(Model.AssignedUser?.Username ?? "Не назначен")
+        </dd>
+
+        <dt class="col-sm-3">Срок выполнения</dt>
+        <dd class="col-sm-9">
+            @(Model.DueDate?.ToString("dd.MM.yyyy") ?? "Не указан")
+        </dd>
+
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+
+        <button type="submit" class="btn btn-danger">
+            Удалить
+        </button>
+
+        <a asp-action="Index"
+           asp-route-projectId="@Model.ProjectId"
+           class="btn btn-secondary">
+            Отмена
+        </a>
+
+    </form>
+</div>

@@ -1,0 +1,71 @@
+﻿@model IEnumerable<Project_tracker.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Задачи";
+}
+
+<h2>Задачи проекта: @ViewBag.ProjectName</h2>
+
+<p>
+    <a asp-action="Create"
+       asp-route-projectId="@ViewBag.ProjectId"
+       class="btn btn-primary">
+        Создать задачу
+    </a>
+
+    <a asp-controller="Projects"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Назад к проектам
+    </a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Статус</th>
+            <th>Приоритет</th>
+            <th>Исполнитель</th>
+            <th>Срок выполнения</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var task in Model)
+        {
+            <tr>
+                <td>@task.Title</td>
+                <td>@task.Description</td>
+                <td>@task.Status</td>
+                <td>@task.Priority</td>
+                <td>
+                    @(task.AssignedUser?.Username ?? "Не назначен")
+                </td>
+                <td>
+                    @(task.DueDate?.ToString("dd.MM.yyyy") ?? "Не указан")
+                </td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@task.Id"
+                       class="btn btn-sm btn-warning">
+                        Изменить
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@task.Id"
+                       class="btn btn-sm btn-danger">
+                        Удалить
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p>В этом проекте пока нет задач.</p>
+}

@@ -26,23 +26,62 @@
         </div>
     </div>
 
-    <!-- Блок со списком задач прямо в представлении -->
+    
+    <!-- Блок со списком задач -->
     <div class="mt-4">
         <h4>Задачи проекта</h4>
+
+        <div class="mb-3">
+            <a asp-controller="Tasks"
+               asp-action="Index"
+               asp-route-projectId="@Model.Id"
+               class="btn btn-primary">
+                Все задачи
+            </a>
+
+            <a asp-controller="Tasks"
+               asp-action="Create"
+               asp-route-projectId="@Model.Id"
+               class="btn btn-success">
+                Добавить задачу
+            </a>
+        </div>
+
         @if (Model.Tasks != null && Model.Tasks.Any())
         {
-            <ul class="list-group">
-                @foreach (var task in Model.Tasks)
-                {
-                    <li class="list-group-item">@task.ToString()</li> <!-- Замените на нужное свойство задачи, например task.Title -->
-                }
-            </ul>
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Срок</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var task in Model.Tasks)
+                    {
+                        <tr>
+                            <td>@task.Title</td>
+                            <td>@task.Status</td>
+                            <td>@task.Priority</td>
+                            <td>
+                                @(task.DueDate?.ToString("dd.MM.yyyy") ?? "Не указан")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         }
         else
         {
-            <p class="text-muted">К этому проекту пока не привязано ни одной задачи.</p>
+            <p class="text-muted">
+                К этому проекту пока не привязано ни одной задачи.
+            </p>
         }
     </div>
+
 
     <div class="mt-4">
         <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
