@@ -1,71 +1,213 @@
-﻿@model IEnumerable<Project_tracker.Models.TaskItem>
+﻿
+@model IEnumerable<Project_tracker.Models.TaskItem>
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = "Задачи";
+
+    var currentUserId =
+        User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
-<h2>Задачи проекта: @ViewBag.ProjectName</h2>
+<div class="page-container">
 
-<p>
-    <a asp-action="Create"
-       asp-route-projectId="@ViewBag.ProjectId"
-       class="btn btn-primary">
-        Создать задачу
-    </a>
+    <div class="page-header">
 
-    <a asp-controller="Projects"
-       asp-action="Index"
-       class="btn btn-secondary">
-        Назад к проектам
-    </a>
-</p>
+        <div>
+            <span class="section-label">
+                Управление задачами
+            </span>
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Название</th>
-            <th>Описание</th>
-            <th>Статус</th>
-            <th>Приоритет</th>
-            <th>Исполнитель</th>
-            <th>Срок выполнения</th>
-            <th>Действия</th>
-        </tr>
-    </thead>
+            <h1 class="page-title mt-2">
+                @ViewBag.ProjectName
+            </h1>
 
-    <tbody>
+            <p class="page-subtitle mb-0">
+                Задачи и прогресс выполнения проекта
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a asp-controller="Projects"
+               asp-action="Index"
+               class="btn btn-soft">
+                ← К проектам
+            </a>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create"
+                   asp-route-projectId="@ViewBag.ProjectId"
+                   class="btn btn-pink">
+                    + Создать задачу
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
         @foreach (var task in Model)
         {
-            <tr>
-                <td>@task.Title</td>
-                <td>@task.Description</td>
-                <td>@task.Status</td>
-                <td>@task.Priority</td>
-                <td>
-                    @(task.AssignedUser?.Username ?? "Не назначен")
-                </td>
-                <td>
-                    @(task.DueDate?.ToString("dd.MM.yyyy") ?? "Не указан")
-                </td>
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@task.Id"
-                       class="btn btn-sm btn-warning">
-                        Изменить
-                    </a>
+            var statusClass = task.Status switch
+            {
+                "In Progress" => "status-progress",
+                "Done" => "status-done",
+                _ => "status-todo"
+            };
 
-                    <a asp-action="Delete"
-                       asp-route-id="@task.Id"
-                       class="btn btn-sm btn-danger">
-                        Удалить
-                    </a>
-                </td>
-            </tr>
+            var statusText = task.Status switch
+            {
+                "To Do" => "К выполнению",
+                "In Progress" => "В процессе",
+                "Done" => "Выполнено",
+                _ => task.Status
+            };
+
+            <div class="col-12 col-md-6 col-xl-4">
+
+                <div class="task-card">
+
+                    <div class="task-top">
+
+                        <span class="task-status @statusClass">
+                            @statusText
+                        </span>
+
+                        <span class="task-priority">
+                            @task.Priority
+                        </span>
+
+                    </div>
+
+                    <h2 class="card-heading">
+                        @task.Title
+                    </h2>
+
+                    <p class="card-description">
+                        @(string.IsNullOrWhiteSpace(task.Description)
+                            ? "Описание отсутствует"
+                            : task.Description)
+                    </p>
+
+                    <div class="card-meta">
+
+                        <span class="meta-label">
+                            Исполнитель
+                        </span>
+
+                        <span>
+                            @(task.AssignedUser?.Username
+                                ?? "Не назначен")
+                        </span>
+
+                    </div>
+
+                    <div class="card-meta">
+
+                        <span class="meta-label">
+                            Срок выполнения
+                        </span>
+
+                        <span>
+                            @(task.DueDate?.ToString("dd.MM.yyyy")
+                                ?? "Не указан")
+                        </span>
+
+                    </div>
+
+                    <div class="card-actions">
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="card-secondary-actions">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@task.Id"
+                                   class="btn btn-soft">
+                                    Изменить
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@task.Id"
+                                   class="btn btn-danger">
+                                    Удалить
+                                </a>
+
+                            </div>
+                        }
+                        else if (User.IsInRole("Developer") &&
+                            task.AssignedUserId?.ToString()
+                            == currentUserId)
+                        {
+                            <form asp-action="UpdateStatus"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@task.Id" />
+
+                                <label class="form-label">
+                                    Изменить статус
+                                </label>
+
+                                <select name="status"
+                                        class="form-select mb-3">
+
+                                    <option value="To Do"
+                                            selected="@(task.Status == "To Do")">
+                                        К выполнению
+                                    </option>
+
+                                    <option value="In Progress"
+                                            selected="@(task.Status == "In Progress")">
+                                        В процессе
+                                    </option>
+
+                                    <option value="Done"
+                                            selected="@(task.Status == "Done")">
+                                        Выполнено
+                                    </option>
+
+                                </select>
+
+                                <button type="submit"
+                                        class="btn btn-pink w-100">
+                                    Сохранить статус
+                                </button>
+
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">
+                                Нет доступных действий
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
         }
-    </tbody>
-</table>
 
-@if (!Model.Any())
-{
-    <p>В этом проекте пока нет задач.</p>
-}
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h3>Здесь пока нет задач</h3>
+
+            <p class="mb-0">
+                Задачи этого проекта будут отображаться здесь.
+            </p>
+        </div>
+    }
+
+</div>

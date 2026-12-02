@@ -8,8 +8,12 @@ using Project_tracker.BusinessLogic.Project;
 using Project_tracker.BusinessLogic.Tasks;
 using Project_tracker.Repositories;
 using Project_tracker.Repositories.Interfaces;
+using Project_tracker.BusinessLogic.Email;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Подключение пользовательских секретов
+builder.Configuration.AddUserSecrets<Program>();
 
 // 1. Подключение MVC
 builder.Services.AddControllersWithViews();
@@ -27,6 +31,7 @@ builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<EmailService>();
 
 // 3. Хеширование паролей
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

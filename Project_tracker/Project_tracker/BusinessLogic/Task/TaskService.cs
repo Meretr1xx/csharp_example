@@ -84,6 +84,35 @@ namespace Project_tracker.BusinessLogic.Tasks
             return true;
         }
 
+        // Изменение статуса исполнителем
+        public async Task<string?> UpdateStatusAsync(int taskId, int userId, string status)
+        {
+            var task = await _taskRepository.GetForUpdateAsync(taskId);
+
+            if (task == null)
+                return "Задание не найдено.";
+
+            // Проверяем, назначено ли задание этому исполнителю
+            if (task.AssignedUserId != userId)
+                return "Вы не можете изменять статус этого задания.";
+
+            string[] allowedStatuses =
+            {
+        "To Do",
+        "In Progress",
+        "Done"
+    };
+
+            if (!allowedStatuses.Contains(status))
+                return "Некорректный статус.";
+
+            task.Status = status;
+
+            await _taskRepository.SaveChangesAsync();
+
+            return null;
+        }
+
         // Проверка данных задания
         private async Task<string?> ValidateTaskAsync(TaskItem task)
         {

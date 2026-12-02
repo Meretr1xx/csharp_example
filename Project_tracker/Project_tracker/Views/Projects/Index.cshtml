@@ -1,60 +1,112 @@
-﻿@model IEnumerable<Project_tracker.Models.Project>
+﻿
+@model IEnumerable<Project_tracker.Models.Project>
 
 @{
     ViewData["Title"] = "Список проектов";
 }
 
-<div class="container mt-4">
-    <h2>Список проектов</h2>
-    
-@if (User.IsInRole("Admin"))
-{
-    <p>
-        <a asp-action="Create" class="btn btn-primary">
-            Создать новый проект
-        </a>
-    </p>
-}
+<div class="page-container">
 
-    <table class="table table-striped table-bordered">
-        <thead class="table-dark">
-            <tr>
-                <th>Название</th>
-                <th>Описание</th>
-                <th>Дата начала</th>
-                <th>Действия</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model) {
-                <tr>
-                    <td>@item.Name</td>
-                    <td>@item.Description</td>
-                    <td>@item.StartDate.ToShortDateString()</td>
-                    <td>
-                    <a asp-action="Details"
-                       asp-route-id="@item.Id"
-                       class="btn btn-info btn-sm">
-                        Подробнее
-                    </a>
+    <div class="page-header">
+        <div>
+            <span class="section-label">
+                Рабочее пространство
+            </span>
 
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a asp-action="Edit"
+            <h1 class="page-title mt-2">
+                Мои проекты
+            </h1>
+
+            <p class="page-subtitle mb-0">
+                Планируйте, организовывайте и управляйте проектами
+            </p>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create"
+               class="btn btn-pink">
+                + Создать новый проект
+            </a>
+        }
+    </div>
+
+    <div class="row g-4">
+
+        @foreach (var item in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-4 project-column">
+
+                <div class="project-card">
+
+                    <div class="card-number">
+                        #@item.Id
+                    </div>
+
+                    <h2 class="card-heading">
+                        @item.Name
+                    </h2>
+
+                    <p class="card-description">
+                        @(string.IsNullOrWhiteSpace(item.Description)
+                            ? "Описание отсутствует"
+                            : item.Description)
+                    </p>
+
+                    <div class="card-meta">
+                        <span class="meta-label">
+                            Дата начала
+                        </span>
+
+                        <span>
+                            @item.StartDate.ToString("dd.MM.yyyy")
+                        </span>
+                    </div>
+
+                    <div class="card-actions">
+
+                        <a asp-action="Details"
                            asp-route-id="@item.Id"
-                           class="btn btn-warning btn-sm">
-                            Изменить
+                           class="btn btn-pink w-100">
+                            Подробнее →
                         </a>
 
-                        <a asp-action="Delete"
-                           asp-route-id="@item.Id"
-                           class="btn btn-danger btn-sm">
-                            Удалить
-                        </a>
-                    }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="card-secondary-actions">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-soft">
+                                    Изменить
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger">
+                                    Удалить
+                                </a>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <h3>Здесь пока нет проектов</h3>
+            <p class="mb-0">
+                Созданные проекты будут отображаться здесь.
+            </p>
+        </div>
+    }
+
 </div>

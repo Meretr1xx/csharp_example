@@ -42,6 +42,7 @@ namespace Project_tracker.Controllers
         }
 
         // GET: /Tasks/Create?projectId=1
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(int projectId)
         {
             var project = await _context.Projects
@@ -64,6 +65,7 @@ namespace Project_tracker.Controllers
         }
 
         // POST: /Tasks/Create
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(TaskItem task)
@@ -93,6 +95,7 @@ namespace Project_tracker.Controllers
         }
 
         // GET: /Tasks/Edit/1
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var task = await _taskService.GetByIdAsync(id);
@@ -106,6 +109,7 @@ namespace Project_tracker.Controllers
         }
 
         // POST: /Tasks/Edit/1
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, TaskItem task)
@@ -133,6 +137,7 @@ namespace Project_tracker.Controllers
         }
 
         // GET: /Tasks/Delete/1
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var task = await _taskService.GetByIdAsync(id);
@@ -144,6 +149,7 @@ namespace Project_tracker.Controllers
         }
 
         // POST: /Tasks/Delete/1
+        [Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -160,6 +166,34 @@ namespace Project_tracker.Controllers
             return RedirectToAction(
                 nameof(Index),
                 new { projectId });
+        }
+
+        // Изменение статуса исполнителем
+        [Authorize(Roles = "Developer")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            var userIdValue = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdValue, out int userId))
+                return Forbid();
+
+            var task = await _taskService.GetByIdAsync(id);
+
+            if (task == null)
+                return NotFound();
+
+            var error = await _taskService.UpdateStatusAsync(
+                id, userId, status);
+
+            if (error != null)
+                return Forbid();
+
+            return RedirectToAction(
+                nameof(Index),
+                new { projectId = task.ProjectId });
         }
 
         // Заполнение списка исполнителей

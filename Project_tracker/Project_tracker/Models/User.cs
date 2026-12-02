@@ -19,6 +19,15 @@ namespace Project_tracker.Models
         [MaxLength(50)]
         public string Role { get; set; } = "Developer";
 
+        // Подтверждение электронной почты
+        public bool EmailConfirmed { get; set; } = false;
+
+        // Токен для подтверждения email
+        public string? EmailConfirmationToken { get; set; }
+
+        // Срок действия токена
+        public DateTime? EmailConfirmationTokenExpiresAt { get; set; }
+
         // Навигационные свойства
         public ICollection<Project> OwnedProjects { get; set; } = new List<Project>();
         public ICollection<ProjectMember> ProjectMembers { get; set; } = new List<ProjectMember>();
